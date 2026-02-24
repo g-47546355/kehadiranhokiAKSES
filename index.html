@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kehadiran Sukan Hoki – SMK Ayer Keroh</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #0B3D91;
+            --secondary: #1E88E5;
+            --success: #43A047;
+            --danger: #E53935;
+            --warning: #FB8C00;
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --white: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            color: #333;
+            padding-bottom: 50px;
+        }
+
+        header {
+            background: var(--primary);
+            color: var(--white);
+            padding: 2rem 1rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            border-bottom: 5px solid var(--secondary);
+        }
+
+        .school-info h1 { font-size: 1.5rem; margin-bottom: 5px; text-transform: uppercase; }
+        .school-info p { font-size: 0.9rem; opacity: 0.9; }
+
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            background: var(--white);
+            margin: -20px auto 20px;
+            width: 90%;
+            max-width: 600px;
+            border-radius: 50px;
+            padding: 5px;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-weight: 600;
+            border-radius: 40px;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #666;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.5s ease; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 12px 20px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        th {
+            background: #f8f9fa;
+            text-align: left;
+            padding: 12px;
+            border-bottom: 2px solid #eee;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            font-size: 0.9rem;
+        }
+
+        .attendance-grid {
+            display: flex;
+            gap: 4px;
+        }
+
+        .att-box {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: white;
+            transition: 0.2s;
+            border: none;
+        }
+
+        .att-box.absent { background-color: var(--danger); }
+        .att-box.present { background-color: var(--success); }
+        .att-box:hover { opacity: 0.8; transform: scale(1.1); }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-success { background: var(--success); color: white; width: 100%; justify-content: center; margin-top: 20px; font-size: 1.1rem; }
+        .btn-danger { background: var(--danger); color: white; }
+
+        .login-box {
+            max-width: 400px;
+            margin: 50px auto;
+            text-align: center;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .stat-card h3 { font-size: 2rem; color: var(--primary); }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 500; }
+        .form-group input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; }
+
+        #loadingOverlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.8);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #eee;
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        @media (max-width: 600px) {
+            header { padding: 1.5rem 0.5rem; }
+            .nav-container { width: 95%; }
+            .tab-btn span { display: none; }
+            .tab-btn { padding: 12px; }
+            .card { padding: 1rem; }
+            .school-info h1 { font-size: 1.2rem; }
+            .att-box { width: 20px; height: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loadingOverlay">
+        <div class="spinner"></div>
+        <p style="margin-top: 15px; font-weight: 600;">Sedang diproses...</p>
+    </div>
+
+    <header>
+        <div class="school-info">
+            <h1>Kehadiran Sukan Hoki – SMK Ayer Keroh</h1>
+            <p>📍 Taman Tasik Utama, 75450 Ayer Keroh, Melaka</p>
+        </div>
+    </header>
+
+    <div class="nav-container">
+        <button class="tab-btn active" onclick="showTab('kehadiran')">
+            <span>✅ Kehadiran</span>
+        </button>
+        <button class="tab-btn" onclick="showTab('admin')">
+            <span>⚙️ Admin</span>
+        </button>
+    </div>
+
+    <main>
+        <section id="kehadiran" class="tab-content active">
+            <div class="card">
+                <input type="text" id="searchName" class="search-bar" placeholder="Cari nama murid..." onkeyup="filterMurid()">
+                
+                <div class="table-responsive">
+                    <table id="attendanceTable">
+                        <thead>
+                            <tr>
+                                <th>Nama Murid</th>
+                                <th width="100">Kelas</th>
+                                <th>Rekod Kehadiran (1 - 12)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentList">
+                        </tbody>
+                    </table>
+                </div>
+
+                <button class="btn btn-success" onclick="saveAllAttendance()">
+                    💾 SIMPAN KEHADIRAN KE CLOUD
+                </button>
+            </div>
+        </section>
+
+        <section id="admin" class="tab-content">
+            <div id="loginView" class="login-box card">
+                <h3>Admin Login ⚙️</h3>
+                <p>Sila masukkan kata laluan untuk mengakses fungsi admin.</p>
+                <input type="password" id="adminPassword" placeholder="Kata laluan">
+                <button class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="checkLogin()">Login</button>
+            </div>
+
+            <div id="adminPanel" style="display: none;">
+                <div class="admin-grid">
+                    <div class="stat-card">
+                        <p>📊 Jumlah Murid</p>
+                        <h3 id="statTotalStudents">0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>📈 Purata Kehadiran</p>
+                        <h3 id="statAvgAttendance">0%</h3>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 20px;">
+                    <h4>Statistik Kehadiran Berkala</h4>
+                    <canvas id="attendanceChart" height="200"></canvas>
+                </div>
+
+                <div class="admin-grid">
+                    <div class="card">
+                        <h4>➕ Tambah Murid Baharu</h4>
+                        <div class="form-group">
+                            <label>Nama Murid</label>
+                            <input type="text" id="newStudentName" placeholder="Masukkan nama penuh">
+                        </div>
+                        <div class="form-group">
+                            <label>Kelas</label>
+                            <input type="text" id="newStudentClass" placeholder="Contoh: 1 ALPHA">
+                        </div>
+                        <button class="btn btn-primary" onclick="addNewStudent()">Tambah Murid</button>
+                    </div>
+
+                    <div class="card">
+                        <h4>❌ Urus / Padam Murid</h4>
+                        <div style="max-height: 300px; overflow-y: auto;">
+                            <table style="min-width: 100%;">
+                                <tbody id="deleteStudentList">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="btn btn-danger" onclick="logout()" style="margin-top: 20px;">Logout Admin</button>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // CONFIGURASI WEB APP URL
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby18Ga5OrSGoMUkvHyVb1Mp1l1GvKChPwoFWPSd-3T2BMWlQazLcT9JdN8OB-pZmkA/exec";
+        const ADMIN_PASS = "mea2100";
+
+        let students = [
+            {name: "NUR AIRIS QASRINA BINTI MOHD HARRIS", class: "1 ALPHA", attendance: Array(12).fill(false)},
+            {name: "TANUSHA A/P KISHOREKKUMAR", class: "1 ALPHA", attendance: Array(12).fill(false)},
+            {name: "MUHAMMAD NAZIF ELFATIH BIN MOHD NORAHMAN", class: "1 BETA", attendance: Array(12).fill(false)},
+            {name: "ADAM NAUFAL BIN MOHD SHAHRON", class: "1 DELTA", attendance: Array(12).fill(false)},
+            {name: "NUR FATIN QAISARA BINTI MOHD ZAKI", class: "1 DELTA", attendance: Array(12).fill(false)},
+            {name: "AINA ADLINA BINTI MOHAMAD RUS", class: "1 GAMMA", attendance: Array(12).fill(false)},
+            {name: "ARISSA QAISARA BINTI MUHAMMAD RASHDAN", class: "1 OMEGA", attendance: Array(12).fill(false)},
+            {name: "CLARICES MIA ANAK LOCUS", class: "1 OMEGA", attendance: Array(12).fill(false)},
+            {name: "MUHAMMAD EDYKA PUTRA BIN EHSANNULLAH", class: "1 OMEGA", attendance: Array(12).fill(false)},
+            {name: "NUR CHAYRA KHALISA BINTI ABDUL RASYID", class: "1 OMEGA", attendance: Array(12).fill(false)},
+            {name: "NUR FAIHANAH BINTI AHMAD FIRDAUS", class: "1 OMEGA", attendance: Array(12).fill(false)},
+            {name: "NUR KAIYISYAH BINTI AZMAN", class: "1 OMEGA", attendance: Array(12).fill(false)},
+            {name: "AHZANUR QHALIESAH BINTI MAHADIR", class: "1 SIGMA", attendance: Array(12).fill(false)},
+            {name: "MUHAMMAD AMSYAR SYAHMI BIN AZMAN", class: "1 SIGMA", attendance: Array(12).fill(false)},
+            {name: "MUHAMMAD FARIS DANISH BIN MOHD FAIRUZ", class: "1 THETA", attendance: Array(12).fill(false)},
+            {name: "NUR EZZAHRA AISYAH BINTI MOHAMAD NIZZAN", class: "1 THETA", attendance: Array(12).fill(false)},
+            {name: "NUR INDAH IRDINA BINTI MUHAMMAD IKRAM", class: "1 THETA", attendance: Array(12).fill(false)},
+            {name: "UWAIS BIN ADIB", class: "1 THETA", attendance: Array(12).fill(false)},
+            {name: "NAURAH AMANI ALISYA BINTI IBRAHIM", class: "2 ALPHA", attendance: Array(12).fill(false)},
+            {name: "ANIS ZAHRA BINTI FAKHRIZZAKI", class: "2 BETA", attendance: Array(12).fill(false)},
+            {name: "AHMAD FAIQ FIKRI BIN KAMARULZAMAN", class: "2 DELTA", attendance: Array(12).fill(false)},
+            {name: "AHMAD FAHMI ADAM BIN MARZUKI", class: "2 GAMMA", attendance: Array(12).fill(false)},
+            {name: "MUHAMMAD HARITH FITRI BIN MUHAMMAD ASRUL SAUFFI", class: "2 GAMMA", attendance: Array(12).fill(false)},
+            {name: "NUR HASYA ADRIANA BINTI MOHD HAMRAM", class: "2 GAMMA", attendance: Array(12).fill(false)},
+            {name: "AMIR ASYRAF BIN MOHD FAUZI", class: "2 OMEGA", attendance: Array(12).fill(false)},
+            {name: "KHAIRUL AMAN WAFIY BIN KHAIRUL FAHMI", class: "2 OMEGA", attendance: Array(12).fill(false)},
+            {name: "MUHAMMAD DANISH HAKEEM BIN SARIMAN", class: "2 OMEGA", attendance: Array(12).fill(false)},
+            {name: "NOOR IRFAN SYAHMI BIN NOOR AZMIZI", class: "2 OMEGA", attendance: Array(12).fill(false)},
+            {name: "NUR IMAN ARISSA BINTI FAISAL AFFANDY", class: "2 OMEGA", attendance: Array(12).fill(false)},
+            {name: "PUTERI NUR AIMI ADELIA BINTI SHAMSUL HAIRI", class: "2 OMEGA", attendance: Array(12).fill(false)},
+            {name: "SAI KRISNA A/L SURENDHARAN", class: "2 OMEGA", attendance: Array(12).fill(false)},
+            {name: "SOFEA IRDINA BINTI MOHD ZAMIR", class: "2 OMEGA", attendance: Array(12).fill(false)},
+            {name: "CINTA NURIN QISTINA BINTI MOHD ALIAS", class: "2 SIGMA", attendance: Array(12).fill(false)},
+            {name: "DARYN AISY NASIRA BINTI JALALUDDIN", class: "2 SIGMA", attendance: Array(12).fill(false)},
+            {name: "MUHAMMAD IZZAT HARITH BIN MOHD ZAMRI", class: "2 SIGMA", attendance: Array(12).fill(false)},
+            {name: "NUR ALFIERA SUMAIYAH BINTI MUHAMMAD FIRDAUS", class: "2 SIGMA", attendance: Array(12).fill(false)},
+            {name: "NURSYAZWINA BINTI ZAMRIN", class: "2 SIGMA", attendance: Array(12).fill(false)},
+            {name: "AMAL SAIF BIN AHMAD HASAN MUFDI", class: "2 THETA", attendance: Array(12).fill(false)},
+            {name: "MUHAMMAD AMSYAR BIN MOHD AIDIL IZWAN", class: "2 THETA", attendance: Array(12).fill(false)},
+            {name: "MUHAMMAD FARISH DANISH BIN BADRISHAH", class: "2 THETA", attendance: Array(12).fill(false)},
+            {name: "TIARA NUR AFRINA BINTI JUANUDDIN AGIL", class: "2 THETA", attendance: Array(12).fill(false)},
+            {name: "AFIFAH HUMAYRA' BINTI JOHARI", class: "3 DELTA", attendance: Array(12).fill(false)},
+            {name: "JOHN A/L MARAN", class: "3 DELTA", attendance: Array(12).fill(false)},
+            {name: "NUR AMEERA ALEESYA BINTI AZIZUL", class: "3 DELTA", attendance: Array(12).fill(false)},
+            {name: "QASEH NAJWA BINTI ABDUL SAMAT", class: "3 DELTA", attendance: Array(12).fill(false)},
+            {name: "AIRIS QISYA AFIFAH BINTI RUDY FAIZAL", class: "3 GAMMA", attendance: Array(12).fill(false)},
+            {name: "FARIS ARSHAD BIN FAIZOL", class: "3 GAMMA", attendance: Array(12).fill(false)},
+            {name: "AYMAN RAFIUDDIN BIN ABDULLAH", class: "3 OMEGA", attendance: Array(12).fill(false)},
+            {name: "DANI HARRAZ BIN MUHAMMAD NURKHAIRUNIZAM", class: "3 OMEGA", attendance: Array(12).fill(false)},
+            {name: "MIA AMANI NASUHA BINTI MOHD NASRI", class: "3 OMEGA", attendance: Array(12).fill(false)},
+            {name: "NUR DAMIA IRDINA BINTI MOHAMAD HANAN", class: "3 OMEGA", attendance: Array(12).fill(false)},
+            {name: "NUR CAHYA AQIILA BINTI ABDUL RASYID", class: "3 SIGMA", attendance: Array(12).fill(false)},
+            {name: "NUR QASEH QASRINA BINTI ROSZAIDI", class: "3 SIGMA", attendance: Array(12).fill(false)},
+            {name: "WAN MUHAMMAD ZARIFF NAWFAL BIN WAN JOHANES", class: "3 SIGMA", attendance: Array(12).fill(false)},
+            {name: "MUHAMMAD HAFIZ AKMAL BIN ANUAR", class: "4 ALPHA", attendance: Array(12).fill(false)},
+            {name: "AFIQ RAHIMI BIN AZRI RIZAN", class: "4 BETA", attendance: Array(12).fill(false)},
+            {name: "NUR BATRISYIA HUSNA BINTI SHAHARUM", class: "4 DELTA", attendance: Array(12).fill(false)},
+            {name: "ZIYAD BIN ROSLE", class: "4 DELTA", attendance: Array(12).fill(false)},
+            {name: "ALYA NASUHA BINTI AHMAD RASIDI", class: "4 GAMMA", attendance: Array(12).fill(false)},
+            {name: "NUR AIZA ATHIRAH BINTI HALIMI", class: "4 GAMMA", attendance: Array(12).fill(false)},
+            {name: "IZZYAN NUR ZAFREYNA BINTI ROHAILI", class: "4 GAMMA 1", attendance: Array(12).fill(false)},
+            {name: "ALISHA MAISARAH BINTI MOHD SHAIFUL", class: "4 OMEGA", attendance: Array(12).fill(false)},
+            {name: "MUHAMMAD NASRIZAL BIN ABDULLAH", class: "4 OMEGA", attendance: Array(12).fill(false)},
+            {name: "NURHUSNA BALQIS BINTI RAMLI", class: "4 OMEGA", attendance: Array(12).fill(false)},
+            {name: "NURUL MARDHIAH BINTI KHAIRUL", class: "4 OMEGA", attendance: Array(12).fill(false)},
+            {name: "SYAZWAN UMAR BIN SHAHRUL EZAN", class: "5 ALPHA", attendance: Array(12).fill(false)},
+            {name: "ALYA INSYIRAH BINTI AUZANI", class: "5 BETA", attendance: Array(12).fill(false)},
+            {name: "WAN RAAFIIF IMANI BIN WAN IMRUL NAZIMI", class: "5 BETA", attendance: Array(12).fill(false)},
+            {name: "IRIS JAUNAA BINTI ZUKARNAIN", class: "5 DELTA", attendance: Array(12).fill(false)},
+            {name: "NUR MAISARAH ALISYA BINTI MAHATHIR", class: "5 DELTA", attendance: Array(12).fill(false)},
+            {name: "PUTRI NUR ALEEYA IRDINA BINTI NAZRI", class: "5 DELTA", attendance: Array(12).fill(false)},
+            {name: "QISTINA SYAHIRAH BINTI SHAM", class: "5 DELTA", attendance: Array(12).fill(false)},
+            {name: "BALQISH ALAISYAH BINTI NOORAZMIN", class: "5 GAMMA 1", attendance: Array(12).fill(false)},
+            {name: "NUR CHENTA UMAIRAH BINTI ABDUL RASYID", class: "5 GAMMA 1", attendance: Array(12).fill(false)},
+            {name: "NURZAHIRAH BINTI NORFARAHEEN", class: "5 GAMMA 1", attendance: Array(12).fill(false)},
+            {name: "ZAHRAA WADHIHAH BINTI KAMARUL MUSTAKIM", class: "5 GAMMA 1", attendance: Array(12).fill(false)},
+            {name: "MOHAMAD AKMAL FIRDAUS BIN HERMAN", class: "5 GAMMA 2", attendance: Array(12).fill(false)},
+            {name: "VIMAL A/L JEYAKUMAR", class: "5 GAMMA 2", attendance: Array(12).fill(false)},
+            {name: "HAYLIE DOUGLAS ANAK LOCUS", class: "5 GAMMA 3", attendance: Array(12).fill(false)},
+            {name: "NURDAHIYAH BINTI AZMAN", class: "5 GAMMA 3", attendance: Array(12).fill(false)},
+            {name: "PUTERI MALISA QISTINA BINTI ABDUL MUIZ", class: "5 GAMMA 3", attendance: Array(12).fill(false)},
+            {name: "HADIYA FATIHAH BINTI HOZALI", class: "5 MPV", attendance: Array(12).fill(false)},
+            {name: "AUNI IRDEENA SOFEA BINTI ABDUL RAHMAN", class: "4 DELTA 1", attendance: Array(12).fill(false)},
+            {name: "TANUSHA A/P SHANMUGAMNATHAN", class: "3 ALPHA", attendance: Array(12).fill(false)},
+            {name: "NUR SOFEA BT MOHD FARID", class: "THETA", attendance: Array(12).fill(false)}
+        ];
+
+        let attendanceChartInstance = null;
+
+        window.onload = function() {
+            loadLocalData();
+            renderStudents();
+            syncWithCloud();
+        };
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            if (event) event.currentTarget.classList.add('active');
+
+            if(tabName === 'admin' && document.getElementById('adminPanel').style.display === 'block') {
+                updateAdminDashboard();
+            }
+        }
+
+        function renderStudents() {
+            const list = document.getElementById('studentList');
+            list.innerHTML = '';
+
+            students.forEach((student, index) => {
+                const row = document.createElement('tr');
+                
+                let attHtml = `<div class="attendance-grid">`;
+                student.attendance.forEach((status, i) => {
+                    attHtml += `<button class="att-box ${status ? 'present' : 'absent'}" 
+                                onclick="toggleAtt(${index}, ${i})">${i+1}</button>`;
+                });
+                attHtml += `</div>`;
+
+                row.innerHTML = `
+                    <td style="font-weight: 500;">${student.name}</td>
+                    <td><span style="background:#e3f2fd; padding:3px 8px; border-radius:5px; font-size:12px;">${student.class}</span></td>
+                    <td>${attHtml}</td>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        function toggleAtt(sIndex, bIndex) {
+            students[sIndex].attendance[bIndex] = !students[sIndex].attendance[bIndex];
+            saveLocalData();
+            renderStudents();
+        }
+
+        function filterMurid() {
+            const val = document.getElementById('searchName').value.toLowerCase();
+            const rows = document.getElementById('studentList').getElementsByTagName('tr');
+
+            Array.from(rows).forEach(row => {
+                const name = row.cells[0].innerText.toLowerCase();
+                row.style.display = name.includes(val) ? '' : 'none';
+            });
+        }
+
+        function saveLocalData() {
+            localStorage.setItem('hoki_students', JSON.stringify(students));
+        }
+
+        function loadLocalData() {
+            const data = localStorage.getItem('hoki_students');
+            if(data) students = JSON.parse(data);
+        }
+
+        async function syncWithCloud() {
+            if(!SCRIPT_URL) return;
+            try {
+                const response = await fetch(SCRIPT_URL + "?action=read");
+                const cloudData = await response.json();
+                if(cloudData && Array.isArray(cloudData)) {
+                    students = cloudData;
+                    saveLocalData();
+                    renderStudents();
+                }
+            } catch (e) { console.log("Sync failed (Offline or CORS issue)"); }
+        }
+
+        async function saveAllAttendance() {
+            toggleLoading(true);
+            try {
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    body: JSON.stringify({
+                        action: 'saveAll',
+                        data: students
+                    })
+                });
+                showModal("✅ Data dihantar ke Google Sheet!");
+            } catch (e) {
+                showModal("❌ Ralat Cloud. Sila semak sambungan.");
+            }
+            toggleLoading(false);
+        }
+
+        function checkLogin() {
+            const pass = document.getElementById('adminPassword').value;
+            if(pass === ADMIN_PASS) {
+                document.getElementById('loginView').style.display = 'none';
+                document.getElementById('adminPanel').style.display = 'block';
+                updateAdminDashboard();
+            } else {
+                showModal("❌ Kata laluan salah!");
+            }
+        }
+
+        function logout() {
+            document.getElementById('loginView').style.display = 'block';
+            document.getElementById('adminPanel').style.display = 'none';
+            document.getElementById('adminPassword').value = '';
+        }
+
+        function updateAdminDashboard() {
+            document.getElementById('statTotalStudents').innerText = students.length;
+            
+            let totalPossible = students.length * 12;
+            let totalPresent = 0;
+            students.forEach(s => s.attendance.forEach(a => { if(a) totalPresent++ }));
+            
+            const avg = totalPossible > 0 ? ((totalPresent / totalPossible) * 100).toFixed(1) : 0;
+            document.getElementById('statAvgAttendance').innerText = avg + "%";
+
+            renderChart();
+            renderDeleteList();
+        }
+
+        function renderChart() {
+            const ctx = document.getElementById('attendanceChart').getContext('2d');
+            const labels = Array.from({length: 12}, (_, i) => `Sesi ${i+1}`);
+            const data = labels.map((_, i) => {
+                let count = 0;
+                students.forEach(s => { if(s.attendance[i]) count++ });
+                return count;
+            });
+
+            if (attendanceChartInstance) attendanceChartInstance.destroy();
+            attendanceChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Jumlah Murid Hadir',
+                        data: data,
+                        backgroundColor: '#1E88E5',
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: { y: { beginAtZero: true, max: students.length } }
+                }
+            });
+        }
+
+        function addNewStudent() {
+            const name = document.getElementById('newStudentName').value.toUpperCase();
+            const cls = document.getElementById('newStudentClass').value.toUpperCase();
+            if(!name || !cls) return showModal("Sila isi nama dan kelas.");
+
+            students.push({
+                name: name,
+                class: cls,
+                attendance: Array(12).fill(false)
+            });
+            saveLocalData();
+            updateAdminDashboard();
+            renderStudents();
+            showModal("✅ Murid ditambah!");
+        }
+
+        function renderDeleteList() {
+            const list = document.getElementById('deleteStudentList');
+            list.innerHTML = '';
+            students.forEach((s, i) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${s.name}</td><td align="right"><button class="btn btn-danger" onclick="deleteStudent(${i})">Padam</button></td>`;
+                list.appendChild(tr);
+            });
+        }
+
+        function deleteStudent(index) {
+            if(confirm("Padam murid ini?")) {
+                students.splice(index, 1);
+                saveLocalData();
+                updateAdminDashboard();
+                renderStudents();
+            }
+        }
+
+        function toggleLoading(show) {
+            document.getElementById('loadingOverlay').style.display = show ? 'flex' : 'none';
+        }
+
+        function showModal(msg) {
+            const box = document.createElement('div');
+            box.style.cssText = "position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#333; color:white; padding:15px 25px; border-radius:30px; z-index:2000; box-shadow:0 4px 15px rgba(0,0,0,0.3); font-size:14px; text-align:center; min-width:250px;";
+            box.innerText = msg;
+            document.body.appendChild(box);
+            setTimeout(() => box.remove(), 3000);
+        }
+    </script>
+</body>
+</html>
